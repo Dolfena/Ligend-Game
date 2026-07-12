@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" id="htmlRoot">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Intelligence Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Reem+Kufi:wght@400..700&family=Cairo:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Yusei+Magic&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --gold: #f2c14e;
+    --gold-dark: #b9862a;
+    --bg1: #0b0c1a;
+    --bg2: #171a33;
+    --panel: rgba(20,22,45,0.85);
+    --panel-light: rgba(255,255,255,0.06);
+    --danger: #ff5566;
+    --success: #4ade80;
+    --text-dim: #a9adc9;
+
+    /* -------- طباعة افتراضية (الإنجليزية): بكسلية غليظة -------- */
+    --font-heading: 'Press Start 2P', 'Segoe UI', sans-serif;
+    --font-chrome: 'Press Start 2P', 'Segoe UI', sans-serif;
+    --weight-heading: 400;
+    --weight-chrome: 400;
+    --spacing-heading: 1px;
+    --spacing-chrome: 1px;
+  }
+  /* -------- العربية: خط عربي أصيل ومميز بلا تباعد يكسر اتصال الحروف -------- */
+  html[lang="ar"]{
+    --font-heading: 'Reem Kufi', 'Cairo', 'Tahoma', sans-serif;
+    --font-chrome: 'Cairo', 'Tahoma', sans-serif;
+    --weight-heading: 700;
+    --weight-chrome: 700;
+    --spacing-heading: 0;
+    --spacing-chrome: 0;
+  }
+  /* -------- الفرنسية: أناقة كلاسيكية بخط سيريف مائل للعناوين -------- */
+  html[lang="fr"]{
+    --font-heading: 'Playfair Display', serif;
+    --font-chrome: 'Poppins', 'Segoe UI', sans-serif;
+    --weight-heading: 700;
+    --weight-chrome: 600;
+    --spacing-heading: 0.5px;
+    --spacing-chrome: 0.4px;
+  }
+  /* -------- التركية: خط عصري مستدير وواضح -------- */
+  html[lang="tr"]{
+    --font-heading: 'Poppins', 'Segoe UI', sans-serif;
+    --font-chrome: 'Poppins', 'Segoe UI', sans-serif;
+    --weight-heading: 700;
+    --weight-chrome: 600;
+    --spacing-heading: 0.5px;
+    --spacing-chrome: 0.3px;
+  }
+  /* -------- اليابانية: خط لعبة مرح للعناوين وخط قراءة واضح للنصوص -------- */
+  html[lang="ja"]{
+    --font-heading: 'Yusei Magic', 'Noto Sans JP', sans-serif;
+    --font-chrome: 'Noto Sans JP', sans-serif;
+    --weight-heading: 400;
+    --weight-chrome: 500;
+    --spacing-heading: 1px;
+    --spacing-chrome: 0.5px;
+  }
+  html[lang="fr"] .logo{ font-style: italic; }
+  /* أي عنصر يترجم حسب اللغة (أزرار، تسميات) يأخذ خط "الواجهة" الخاص باللغة */
+  [data-i18n], [data-i18n-placeholder]{
+    font-family: var(--font-chrome);
+    font-weight: var(--weight-chrome);
+    letter-spacing: var(--spacing-chrome);
+  }
+  * { box-sizing: border-box; margin:0; padding:0; -webkit-tap-highlight-color: transparent; user-select:none; }
+  html,body{
+    width:100%; height:100%; overflow:hidden;
+    background: radial-gradient(ellipse at 50% 0%, var(--bg2), var(--bg1) 70%);
+    font-family: "Cairo","Tahoma","Segoe UI",sans-serif;
+    color:#fff;
+  }
+  #stars{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+  }
+  .screen{
+    position:fixed; inset:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:18px; padding: 24px; text-align:center;
+    z-index:2;
+    opacity:0; pointer-events:none;
+    transform: translateY(14px) scale(0.99);
+    transition: opacity .35s ease, transform .35s ease;
+    overflow-y:auto;
+  }
+  .screen.active{ opacity:1; pointer-events:auto; transform: translateY(0) scale(1); }
+
+  /* -------- شعار وعناوين -------- */
+  .pixel-font{ font-family:'Press Start 2P','Tahoma','Segoe UI',sans-serif; }
+  .logo{
+    font-family: var(--font-heading);
+    font-size: clamp(20px,5.2vw,36px);
+    font-weight: var(--weight-heading);
+    letter-spacing: var(--spacing-heading);
+    line-height:1.6;
+    background: linear-gradient(90deg,#f2c14e,#ffe9a8,#f2c14e);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow: 0 0 40px rgba(242,193,78,0.25);
+    animation: glow 3s ease-in-out infinite;
+  }
+  @keyframes glow{ 0%,100%{ filter:brightness(1);} 50%{ filter:brightness(1.25);} }
+  .subtitle{ color:var(--text-dim); font-size:13px; margin-top:-10px; font-family: var(--font-chrome); }
+  .crown{ font-size: 46px; animation: float 3s ease-in-out infinite; }
+  @keyframes float{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-8px);} }
+  .trophy-wrap{ position:relative; display:inline-flex; align-items:center; justify-content:center; }
+  .sparkle{ position:absolute; font-size:22px; animation: sparkle-twinkle 1.6s ease-in-out infinite; pointer-events:none; }
+  .sparkle.s1{ top:-6px; left:-22px; animation-delay:0s; }
+  .sparkle.s2{ bottom:-4px; right:-22px; animation-delay:.5s; }
+  @keyframes sparkle-twinkle{
+    0%,100%{ opacity:0.2; transform:scale(0.7) rotate(0deg); }
+    50%{ opacity:1; transform:scale(1.15) rotate(20deg); }
+  }
+  .claim-btn{
+    animation: claim-pulse 1.4s ease-in-out infinite;
+  }
+  .claim-btn.claimed{
+    animation:none; opacity:0.6; cursor:default;
+  }
+  @keyframes claim-pulse{
+    0%,100%{ box-shadow: inset 0 2px 0 rgba(255,255,255,0.4), inset 0 -4px 0 rgba(0,0,0,0.22), 0 6px 0 #5c3717, 0 11px 18px rgba(0,0,0,0.45), 0 0 0 0 rgba(242,193,78,0.5); }
+    50%{ box-shadow: inset 0 2px 0 rgba(255,255,255,0.4), inset 0 -4px 0 rgba(0,0,0,0.22), 0 6px 0 #5c3717, 0 11px 18px rgba(0,0,0,0.45), 0 0 0 10px rgba(242,193,78,0); }
+  }
+
+  /* -------- أزرار: نمط ألواح خشبية بكسلية (مستوحى من صورة المرجع) -------- */
+  .btn{
+    position:relative;
+    font-family: var(--font-chrome);
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    padding:16px 34px; font-size:13px; font-weight: var(--weight-chrome);
+    border:none; border-radius:10px; cursor:pointer;
+    color:#3c2711;
+    letter-spacing: var(--spacing-chrome);
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.06) 0 2px, transparent 2px 5px),
+      linear-gradient(180deg, #e0aa6e 0%, #c1854a 55%, #9c5f30 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,0.4),
+      inset 0 -4px 0 rgba(0,0,0,0.22),
+      0 6px 0 #5c3717,
+      0 11px 18px rgba(0,0,0,0.45);
+    text-shadow: 0 2px 0 rgba(255,255,255,0.3);
+    transition: transform .08s ease, box-shadow .08s ease;
+    min-width: 240px;
+    will-change: transform;
+  }
+  .btn:active{
+    transform: translateY(5px);
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,0.32),
+      inset 0 -3px 0 rgba(0,0,0,0.22),
+      0 1px 0 #5c3717,
+      0 3px 8px rgba(0,0,0,0.4);
+  }
+  .btn.secondary{
+    color:#eef0f8;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.04) 0 2px, transparent 2px 5px),
+      linear-gradient(180deg, #676d80 0%, #454a5c 55%, #2b2e38 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,0.18),
+      inset 0 -4px 0 rgba(0,0,0,0.3),
+      0 6px 0 #1c1e26,
+      0 11px 18px rgba(0,0,0,0.45);
+    text-shadow: 0 2px 0 rgba(0,0,0,0.4);
+  }
+  .btn.secondary:active{
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,0.14),
+      inset 0 -3px 0 rgba(0,0,0,0.28),
+      0 1px 0 #1c1e26,
+      0 3px 8px rgba(0,0,0,0.4);
+  }
+  .btn.danger{
+    color:#fff2ee;
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.06) 0 2px, transparent 2px 5px),
+      linear-gradient(180deg, #ef7c72 0%, #c1453f 55%, #8f2a2a 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,0.3),
+      inset 0 -4px 0 rgba(0,0,0,0.28),
+      0 6px 0 #5c1717,
+      0 11px 18px rgba(0,0,0,0.45);
+    text-shadow: 0 2px 0 rgba(0,0,0,0.3);
+  }
+  .btn.danger:active{
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,0.24),
+      inset 0 -3px 0 rgba(0,0,0,0.26),
+      0 1px 0 #5c1717,
+      0 3px 8px rgba(0,0,0,0.4);
+  }
+  .btn.small{ padding:10px 18px; font-size:10px; min-width:auto; }
+  .menu-buttons{ display:flex; flex-direction:column; gap:16px; margin-top:10px; width:min(320px,80vw); }
+  .dev-credit{
+    position:fixed; bottom: max(10px, env(safe-area-inset-bottom));
+    left:50%; transform:translateX(-50%);
+    font-size:11px; color:rgba(255,255,255,0.35); letter-spacing:.5px; z-index:3;
+  }
+
+  /* -------- عملات -------- */
+  .coin-badge{
+    position:fixed; top: max(14px, env(safe-area-inset-top)); left:50%; transform:translateX(-50%);
+    background: rgba(0,0,0,0.4); border:1px solid rgba(242,193,78,0.4);
+    backdrop-filter: blur(6px);
+    padding:8px 20px; border-radius:30px; z-index:6;
+    display:flex; align-items:center; gap:8px; font-weight:bold; font-size:15px;
+  }
+  .coin-badge .icon{ font-size:18px; }
+  #coinVal{ color: var(--gold); }
+  .coin-pop{
+    position:fixed; z-index:50; font-weight:bold; color:var(--gold);
+    pointer-events:none; font-size:20px;
+    animation: popUp 1.1s ease forwards;
+  }
+  @keyframes popUp{
+    0%{ opacity:0; transform:translateY(0) scale(0.6);}
+    15%{ opacity:1; transform:translateY(-10px) scale(1.1);}
+    100%{ opacity:0; transform:translateY(-70px) scale(1);}
+  }
+
+  /* -------- خريطة المراحل -------- */
+  #screenLevels{ justify-content:flex-start; padding-top: 90px; padding-bottom:40px; }
+  .levels-grid{
+    display:grid; grid-template-columns: repeat(3, 1fr);
+    gap: 18px; width:min(560px,92vw); margin-top:10px;
+  }
+  .level-node{
+    position:relative;
+    aspect-ratio: 1;
+    border-radius: 14px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:4px;
+    color:#eef0f8;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0 2px, transparent 2px 5px),
+      linear-gradient(180deg,#4a4f60,#2e313d 60%,#1e2028);
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,0.12),
+      inset 0 -3px 0 rgba(0,0,0,0.3),
+      0 4px 0 #14151c,
+      0 8px 14px rgba(0,0,0,0.35);
+    cursor:pointer;
+    transition: transform .12s ease, box-shadow .15s ease, filter .2s ease;
+    will-change: transform;
+  }
+  .level-node .num{ font-size:26px; font-weight:900; }
+  .level-node .stars{ font-size:12px; letter-spacing:2px; color: var(--gold); min-height:14px; }
+  .level-node.unlocked{
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.05) 0 2px, transparent 2px 5px),
+      linear-gradient(180deg,#e0aa6e,#c1854a 55%,#9c5f30);
+    color:#3c2711;
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,0.4),
+      inset 0 -3px 0 rgba(0,0,0,0.2),
+      0 4px 0 #5c3717,
+      0 8px 16px rgba(242,193,78,0.2);
+  }
+  .level-node.unlocked:active{ transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255,255,255,0.3), 0 1px 0 #5c3717, 0 3px 8px rgba(0,0,0,0.3); }
+  .level-node.completed{
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.05) 0 2px, transparent 2px 5px),
+      linear-gradient(180deg, #ffe1a3, #f2c14e 55%, #b9862a);
+  }
+  .level-node.locked{ opacity:0.5; cursor:not-allowed; filter: grayscale(0.4); }
+  .level-node.locked .num::after{ content:'🔒'; display:block; font-size:16px; margin-top:2px; }
+  .level-node.boss{
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.08) 0 2px, transparent 2px 5px),
+      linear-gradient(180deg,#4a2c2c,#2e1a1a 60%,#1e1010);
+  }
+  .level-node.boss.unlocked{
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.08) 0 2px, transparent 2px 5px),
+      linear-gradient(180deg,#ef7c72,#c1453f 55%,#8f2a2a);
+    color:#fff2ee;
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,0.3),
+      inset 0 -3px 0 rgba(0,0,0,0.25),
+      0 4px 0 #5c1717,
+      0 8px 18px rgba(255,90,90,0.3);
+  }
+  .level-node.boss.completed{
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.06) 0 2px, transparent 2px 5px),
+      linear-gradient(180deg, #ffd28a, #f2a13c 55%, #c1602a);
+  }
+
+  /* -------- شاشة اللعب -------- */
+  #screenGame{ justify-content:flex-start; padding-top: 90px; gap:14px; }
+  .level-bg-layer{
+    position:absolute; inset:0; z-index:0; opacity:0;
+    transition: opacity .6s ease; will-change: opacity;
+  }
+  .level-bg-layer.active{ opacity:1; }
+  .level-bg-icon{
+    position:absolute; z-index:0; top:50%; left:50%;
+    transform:translate(-50%,-50%); font-size:38vh; opacity:0.07;
+    pointer-events:none; filter: blur(1px); user-select:none;
+  }
+  .game-card{
+    position:relative; z-index:1;
+    background: var(--panel);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 22px;
+    padding: 26px 22px;
+    width: min(520px, 92vw);
+    box-shadow: 0 18px 40px rgba(0,0,0,0.4);
+    backdrop-filter: blur(2px);
+  }
+  .level-meta-row{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
+  .category-badge{
+    font-size:12px; background: rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.16);
+    padding:4px 12px; border-radius:20px; color:#ffe6ab; white-space:nowrap;
+  }
+  .level-progress-text{ font-size:12px; color:var(--text-dim); white-space:nowrap; }
+  .level-progress-bar-wrap{ width:100%; height:6px; background:rgba(255,255,255,0.08); border-radius:6px; overflow:hidden; margin-bottom:16px; }
+  .level-progress-bar{ height:100%; background: linear-gradient(90deg,var(--gold),#ff8a5c); transition: width .5s ease; will-change: width; }
+  .level-title{ font-size:20px; font-weight:bold; color: var(--gold); margin-bottom:6px; }
+  .level-question{ font-size:17px; line-height:1.9; margin: 12px 0 18px; }
+  .options{ display:flex; flex-direction:column; gap:10px; }
+  .option-btn{
+    padding:14px 16px; border-radius:12px; text-align:center; font-size:15px; font-weight:bold;
+    color:#3c2711; cursor:pointer;
+    background: linear-gradient(180deg,#f0e0bd,#dcc290);
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,0.55),
+      inset 0 -3px 0 rgba(0,0,0,0.12),
+      0 4px 0 #a9895a,
+      0 7px 12px rgba(0,0,0,0.3);
+    transition: transform .1s ease, box-shadow .1s ease;
+    will-change: transform;
+  }
+  .option-btn:active{
+    transform: translateY(3px);
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,0.4),
+      inset 0 -2px 0 rgba(0,0,0,0.12),
+      0 1px 0 #a9895a,
+      0 2px 6px rgba(0,0,0,0.3);
+  }
+  .option-btn.correct{
+    background: linear-gradient(180deg,#a4f0bc,#4ade80);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.4), 0 4px 0 #2f9d5c, 0 7px 12px rgba(0,0,0,0.3);
+  }
+  .option-btn.wrong{
+    background: linear-gradient(180deg,#ffaba5,#ff5566);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.3), 0 4px 0 #b23a3a, 0 7px 12px rgba(0,0,0,0.3);
+    animation: shake .4s;
+  }
+  @keyframes shake{ 0%,100%{transform:translateX(0);} 25%{transform:translateX(-8px);} 75%{transform:translateX(8px);} }
+
+  .row-between{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:14px; }
+
+  .hint-box{
+    margin-top:12px; padding:10px 14px; border-radius:12px;
+    background: rgba(242,193,78,0.12); border:1px dashed rgba(242,193,78,0.5);
+    font-size:13px; color:#ffe6ab; display:none;
+  }
+  .hint-box.show{ display:block; }
+
+  /* -------- الإعدادات -------- */
+  .settings-card{
+    background: var(--panel); border:1px solid rgba(255,255,255,0.08);
+    border-radius:20px; padding:26px; width:min(360px,88vw);
+    display:flex; flex-direction:column; gap:18px;
+    max-height:70vh; overflow-y:auto;
+  }
+  .setting-row{ display:flex; align-items:center; justify-content:space-between; font-size:15px; gap:10px; }
+  .setting-block{ display:flex; flex-direction:column; gap:8px; font-size:15px; }
+  .switch{ position:relative; width:52px; height:28px; flex-shrink:0; }
+  .switch input{ display:none; }
+  .slider{
+    position:absolute; inset:0; background: rgba(255,255,255,0.15); border-radius:30px; cursor:pointer; transition:.2s;
+  }
+  .slider::before{
+    content:''; position:absolute; width:22px; height:22px; left:3px; top:3px;
+    background:#fff; border-radius:50%; transition:.2s;
+  }
+  .switch input:checked + .slider{ background: var(--gold-dark); }
+  .switch input:checked + .slider::before{ transform: translateX(24px); }
+
+  .volume-slider{
+    -webkit-appearance:none; appearance:none; width:110px; height:6px; border-radius:6px;
+    background: rgba(255,255,255,0.15); outline:none; cursor:pointer;
+  }
+  .volume-slider::-webkit-slider-thumb{
+    -webkit-appearance:none; width:16px; height:16px; border-radius:50%;
+    background: var(--gold); cursor:pointer; box-shadow:0 2px 4px rgba(0,0,0,0.4);
+  }
+  .volume-slider::-moz-range-thumb{
+    width:16px; height:16px; border-radius:50%; border:none;
+    background: var(--gold); cursor:pointer;
+  }
+  #musicVolumeRow{ opacity:0.4; pointer-events:none; transition: opacity .2s ease; }
+  #musicVolumeRow.enabled{ opacity:1; pointer-events:auto; }
+
+  .rating-stars{ display:flex; gap:8px; font-size:26px; direction:ltr; }
+  .rating-stars .star{ color: rgba(255,255,255,0.2); cursor:pointer; transition: transform .1s ease, color .15s ease; }
+  .rating-stars .star:hover{ transform: scale(1.15); }
+  .rating-stars .star.filled{ color: var(--gold); }
+
+  .lang-grid{ display:grid; grid-template-columns: repeat(2,1fr); gap:8px; }
+  .lang-btn{
+    padding:10px; border-radius:10px; text-align:center; font-size:13px; cursor:pointer;
+    background: rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.14);
+    transition: all .15s ease;
+    }
+  .lang-btn.active{ background: rgba(242,193,78,0.22); border-color: var(--gold); color: var(--gold); font-weight:bold; }
+  .lang-btn:active{ transform: scale(0.95); }
+
+  /* -------- شاشة الخروج -------- */
+  .summary-row{ display:flex; gap:16px; }
+  .summary-box{
+    background: var(--panel-light); border:1px solid rgba(255,255,255,0.14);
+    border-radius:14px; padding:14px 22px; min-width:100px;
+  }
+  .summary-box .label{ font-size:11px; color:var(--text-dim); }
+  .summary-box .value{ font-size:22px; font-weight:900; color: var(--gold); }
+
+  .back-btn{
+    position:fixed; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right));
+    z-index:6; width:42px; height:42px; border-radius:50%;
+    background: var(--panel-light); border:1px solid rgba(255,255,255,0.18);
+    display:flex; align-items:center; justify-content:center; font-size:18px; cursor:pointer;
+  }
+  .hidden{ display:none !important; }
+
+  #toast{
+    position:fixed; bottom: 30px; left:50%; transform:translateX(-50%);
+    background: rgba(0,0,0,0.85); padding:12px 22px; border-radius:14px;
+    font-size:14px; z-index:80; opacity:0; transition: opacity .3s ease, transform .3s ease;
+    pointer-events:none; border:1px solid rgba(255,255,255,0.15);
+  }
+  #toast.show{ opacity:1; transform: translateX(-50%) translateY(-6px); }
+
+  ::-webkit-scrollbar{ width:0; }
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+<div id="toast"></div>
+
+<!-- ===== القائمة الرئيسية ===== -->
+<div class="screen active" id="screenMenu">
+  <div class="crown">👑</div>
+  <div class="logo" data-i18n="menu_title">INTELLIGENCE GAME</div>
+  <div class="subtitle" data-i18n="menu_subtitle">Challenges that test your mind... and reward your wins</div>
+  <div class="menu-buttons">
+    <button class="btn" id="btnPlay" data-i18n="menu_play">🎮 PLAY</button>
+    <button class="btn secondary" id="btnSettings" data-i18n="menu_settings">⚙️ SETTINGS</button>
+    <button class="btn danger" id="btnExit" data-i18n="menu_exit">🚪 EXIT</button>
+  </div>
+  <div class="subtitle" style="margin-top:18px;"><span data-i18n="menu_balance_label">Your balance:</span> <b style="color:var(--gold)" id="menuCoins">0</b> 🪙</div>
+  <div class="dev-credit" data-i18n="menu_dev_credit">Made with ❤️ by Ali Mine</div>
+</div>
+
+<!-- ===== خريطة المراحل ===== -->
+<div class="screen" id="screenLevels">
+  <div class="back-btn" data-nav="screenMenu">✕</div>
+  <div class="coin-badge"><span class="icon">🪙</span><span id="coinVal">0</span></div>
+  <div class="logo" style="font-size:18px;" data-i18n="levels_title">CHOOSE YOUR CHALLENGE</div>
+  <div class="levels-grid" id="levelsGrid"></div>
+</div>
+
+<!-- ===== شاشة اللعب ===== -->
+<div class="screen" id="screenGame">
+  <div class="level-bg-layer" id="levelBgA"></div>
+  <div class="level-bg-layer" id="levelBgB"></div>
+  <div class="level-bg-icon" id="levelBgIcon"></div>
+  <div class="back-btn" data-nav="screenLevels">✕</div>
+  <div class="coin-badge"><span class="icon">🪙</span><span id="coinValGame">0</span></div>
+  <div class="game-card">
+    <div class="level-meta-row">
+      <span class="category-badge" id="gCategory"></span>
+      <span class="level-progress-text" id="gProgress"></span>
+    </div>
+    <div class="level-progress-bar-wrap"><div class="level-progress-bar" id="gProgressBar"></div></div>
+    <div class="level-title" id="gTitle"></div>
+    <div class="level-question" id="gQuestion"></div>
+
+    <div id="mcArea" class="options"></div>
+
+    <div class="row-between" id="hintRow">
+      <button class="btn secondary small" id="btnHint" data-i18n="game_hint_btn">💡 Hint (-5 🪙)</button>
+    </div>
+    <div class="hint-box" id="hintBox"></div>
+  </div>
+</div>
+
+<!-- ===== شاشة نجاح المرحلة ===== -->
+<div class="screen" id="screenWin">
+  <div class="trophy-wrap">
+    <span class="sparkle s1">✨</span>
+    <div class="crown" style="font-size:60px;">🏆</div>
+    <span class="sparkle s2">✨</span>
+  </div>
+  <div class="logo" style="font-size:22px;" data-i18n="win_title">EXCELLENT!</div>
+  <div class="subtitle" id="winText">You cleared the challenge!</div>
+  <div class="summary-row">
+    <div class="summary-box"><div class="label" data-i18n="win_stars_label">Stars</div><div class="value" id="winStars">★★★</div></div>
+  </div>
+  <button class="btn claim-btn" id="btnClaimCoins">🪙 <span id="claimCoinsLabel">Get +10 Coins</span></button>
+  <div class="menu-buttons">
+    <button class="btn" id="btnNextLevel" data-i18n="win_next_btn">Next ▶</button>
+    <button class="btn secondary" id="btnBackToMap" data-i18n="win_back_btn">Level Map</button>
+  </div>
+</div>
+
+<!-- ===== شاشة إتمام اللعبة بالكامل ===== -->
+<div class="screen" id="screenGameComplete">
+  <div class="trophy-wrap">
+    <span class="sparkle s1">✨</span>
+    <div class="crown" style="font-size:64px;">🎉</div>
+    <span class="sparkle s2">✨</span>
+  </div>
+  <div class="logo" style="font-size:20px;" data-i18n="complete_title">YOU DID IT!</div>
+  <div class="subtitle" data-i18n="complete_thanks">Thanks for playing! Did you enjoy it?</div>
+  <div class="subtitle" data-i18n="complete_rate_prompt" style="max-width:420px;">Please rate us to help us update the app and publish more challenges!</div>
+  <div class="rating-stars" id="ratingStarsComplete">
+    <span class="star" data-v="1">★</span>
+    <span class="star" data-v="2">★</span>
+    <span class="star" data-v="3">★</span>
+    <span class="star" data-v="4">★</span>
+    <span class="star" data-v="5">★</span>
+  </div>
+  <div class="menu-buttons">
+    <button class="btn" id="btnCompleteToMenu" data-i18n="complete_back_btn">Back to Main Menu</button>
+    <button class="btn secondary" id="btnCompleteToMap" data-i18n="win_back_btn">Level Map</button>
+  </div>
+</div>
+
+<!-- ===== الإعدادات ===== -->
+<div class="screen" id="screenSettings">
+  <div class="back-btn" data-nav="screenMenu">✕</div>
+  <div class="logo" style="font-size:20px;" data-i18n="settings_title">SETTINGS</div>
+  <div class="settings-card">
+    <div class="setting-row">
+      <span data-i18n="settings_sfx_label">🔊 Sound Effects</span>
+      <label class="switch"><input type="checkbox" id="soundToggle" checked><span class="slider"></span></label>
+    </div>
+    <div class="setting-row">
+      <span data-i18n="settings_music_label">🎵 Background Music</span>
+      <label class="switch"><input type="checkbox" id="musicToggle"><span class="slider"></span></label>
+    </div>
+    <div class="setting-row" id="musicVolumeRow">
+      <span data-i18n="settings_music_volume_label" style="font-size:12px;">Music Volume</span>
+      <input type="range" id="musicVolume" min="0" max="100" value="35" class="volume-slider">
+    </div>
+    <div class="setting-row">
+      <span data-i18n="settings_balance_label">🪙 Your Balance</span>
+      <b style="color:var(--gold)" id="settingsCoins">0</b>
+    </div>
+    <div class="setting-row">
+      <span data-i18n="settings_dev_label">👨‍💻 Developer</span>
+      <b style="color:var(--gold)">Ali Mine</b>
+    </div>
+    <div class="setting-block">
+      <span data-i18n="settings_rating_label">⭐ Rate this Game</span>
+      <div class="rating-stars" id="ratingStars">
+        <span class="star" data-v="1">★</span>
+        <span class="star" data-v="2">★</span>
+        <span class="star" data-v="3">★</span>
+        <span class="star" data-v="4">★</span>
+        <span class="star" data-v="5">★</span>
+      </div>
+    </div>
+    <div class="setting-block">
+      <span data-i18n="settings_contact_label">💬 Contact Us</span>
+      <a class="btn secondary small" id="btnContact" href="https://discord.gg/xPcq5nH4" target="_blank" rel="noopener noreferrer" data-i18n="settings_contact_btn" style="text-decoration:none; margin-top:8px;">Join our Discord</a>
+    </div>
+    <div class="setting-block">
+      <span data-i18n="settings_language_label">🌐 Language</span>
+      <div class="lang-grid" id="langGrid">
+        <div class="lang-btn" data-lang="ar">🇸🇦 العربية</div>
+        <div class="lang-btn" data-lang="en">🇬🇧 English</div>
+        <div class="lang-btn" data-lang="fr">🇫🇷 Français</div>
+        <div class="lang-btn" data-lang="tr">🇹🇷 Türkçe</div>
+        <div class="lang-btn" data-lang="ja">🇯🇵 日本語</div>
+      </div>
+    </div>
+    <button class="btn danger small" id="btnResetProgress" data-i18n="settings_reset_btn">🗑️ Reset Progress</button>
+  </div>
+</div>
+
+<!-- ===== شاشة الخروج ===== -->
+<div class="screen" id="screenExitConfirm">
+  <div class="crown">🤔</div>
+  <div class="logo" style="font-size:18px;" data-i18n="exitConfirm_title">Do you want to exit?</div>
+  <div class="menu-buttons">
+    <button class="btn danger" id="btnConfirmExit" data-i18n="exitConfirm_yes">Yes, Exit</button>
+    <button class="btn secondary" id="btnCancelExit" data-i18n="exitConfirm_cancel">Cancel</button>
+  </div>
+</div>
+
+<div class="screen" id="screenExitDone">
+  <div class="crown" style="font-size:60px;">👋</div>
+  <div class="logo" style="font-size:20px;" data-i18n="exitDone_title">Thanks for Playing!</div>
+  <div class="subtitle" data-i18n="exitDone_subtitle">See you in another legendary challenge soon</div>
+  <div class="summary-row">
+    <div class="summary-box"><div class="label" data-i18n="exitDone_levels_label">Levels Completed</div><div class="value" id="exitLevels">0/45</div></div>
+    <div class="summary-box"><div class="label" data-i18n="exitDone_coins_label">Total Coins</div><div class="value" id="exitCoins">0</div></div>
+  </div>
+  <div class="menu-buttons">
+    <button class="btn" id="btnBackFromExit" data-i18n="exitDone_back_btn">Back to Main Menu</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============ خلفية نجوم متحركة (محسّنة للأداء) ============ */
+  const starCanvas = document.getElementById('stars');
+  const sctx = starCanvas.getContext('2d', { alpha: true });
+  let stars = [];
+  function resizeStars(){
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    starCanvas.width = window.innerWidth * dpr;
+    starCanvas.height = window.innerHeight * dpr;
+    starCanvas.style.width = window.innerWidth + 'px';
+    starCanvas.style.height = window.innerHeight + 'px';
+    sctx.setTransform(dpr,0,0,dpr,0,0);
+    stars = [];
+    const count = Math.floor((window.innerWidth*window.innerHeight)/13000);
+    for (let i=0;i<count;i++){
+      stars.push({
+        x: Math.random()*window.innerWidth,
+        y: Math.random()*window.innerHeight,
+        r: Math.random()*1.6+0.3,
+        s: Math.random()*0.4+0.1,
+        tw: Math.random()*Math.PI*2
+      });
+    }
+  }
+  let resizeTid;
+  window.addEventListener('resize', ()=>{
+    clearTimeout(resizeTid);
+    resizeTid = setTimeout(resizeStars, 150);
+  });
+  resizeStars();
+
+  let starsRafId = null;
+  function drawStars(ts){
+    const w = window.innerWidth, h = window.innerHeight;
+    sctx.clearRect(0,0,w,h);
+    for (const st of stars){
+      st.y += st.s*0.15;
+      if (st.y > h) st.y = 0;
+      const alpha = 0.4 + 0.6*Math.abs(Math.sin(ts*0.001 + st.tw));
+      sctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(2)})`;
+      sctx.beginPath();
+      sctx.arc(st.x, st.y, st.r, 0, Math.PI*2);
+      sctx.fill();
+    }
+    starsRafId = requestAnimationFrame(drawStars);
+  }
+  starsRafId = requestAnimationFrame(drawStars);
+  // إيقاف الرسم عند إخفاء التبويب لتوفير البطارية والمعالجة
+  document.addEventListener('visibilitychange', ()=>{
+    if (document.hidden){
+      if (starsRafId) cancelAnimationFrame(starsRafId);
+      starsRafId = null;
+    } else if (!starsRafId){
+      starsRafId = requestAnimationFrame(drawStars);
+    }
+  });
+
+  /* ============ صوت بسيط (Web Audio) ============ */
+  let audioCtx = null;
+  function beep(freq, dur, type){
+    if (!state.settings.sound) return;
+    try{
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur);
+    }catch(e){ /* تجاهل أي خطأ صوتي بصمت */ }
+  }
+  const sfx = {
+    click: ()=> beep(520, 0.08, 'square'),
+    correct: ()=> { beep(660,0.12); setTimeout(()=>beep(880,0.16),100); },
+    wrong: ()=> beep(160,0.25,'sawtooth'),
+    coin: ()=> { beep(988,0.08); setTimeout(()=>beep(1318,0.12),70); },
+  };
+
+  /* ============ موسيقى خلفية بسيطة ومريحة (مولَّدة إجرائيًا، بدون ملفات خارجية) ============ */
+  let musicGain = null;
+  let musicTimer = null;
+  let musicPlaying = false;
+  let chordIndex = 0;
+  const MUSIC_CHORDS = [
+    [220.00, 261.63, 329.63], // Am
+    [174.61, 220.00, 261.63], // F
+    [261.63, 329.63, 392.00], // C
+    [196.00, 246.94, 293.66]  // G
+  ];
+  function ensureMusicGain(){
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (!musicGain){
+      musicGain = audioCtx.createGain();
+      musicGain.gain.value = 0.0001;
+      musicGain.connect(audioCtx.destination);
+    }
+    return musicGain;
+  }
+  function setMusicVolume(vol){
+    if (musicGain && audioCtx){
+      try{ musicGain.gain.setTargetAtTime((vol/100)*0.18, audioCtx.currentTime, 0.3); }catch(e){}
+    }
+  }
+  function playChord(freqs, duration){
+    const g = ensureMusicGain();
+    const now = audioCtx.currentTime;
+    freqs.forEach(f=>{
+      const osc = audioCtx.createOscillator();
+      const noteGain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = f;
+      noteGain.gain.setValueAtTime(0.0001, now);
+      noteGain.gain.exponentialRampToValueAtTime(1, now + duration*0.4);
+      noteGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(noteGain); noteGain.connect(g);
+      osc.start(now); osc.stop(now + duration + 0.05);
+    });
+  }
+  function scheduleNextChord(){
+    if (!musicPlaying || !state.settings.music) return;
+    const chordDuration = 4.2;
+    try{ playChord(MUSIC_CHORDS[chordIndex % MUSIC_CHORDS.length], chordDuration); }catch(e){}
+    chordIndex++;
+    musicTimer = setTimeout(scheduleNextChord, chordDuration*1000*0.92);
+  }
+  function startMusic(){
+    try{
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      ensureMusicGain();
+      setMusicVolume(state.settings.musicVolume);
+      if (musicPlaying) return;
+      musicPlaying = true;
+      scheduleNextChord();
+    }catch(e){ /* تجاهل أي خطأ صوتي بصمت */ }
+  }
+  function stopMusic(){
+    musicPlaying = false;
+    clearTimeout(musicTimer);
+    if (musicGain && audioCtx){
+      try{ musicGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.4); }catch(e){}
+    }
+  }
+  // تشغيل الموسيقى تلقائيًا (إن كانت مفعّلة) بعد أول تفاعل من المستخدم، لتفادي قيود المتصفح على التشغيل التلقائي
+  document.addEventListener('pointerdown', function firstInteract(){
+    document.removeEventListener('pointerdown', firstInteract);
+    if (state.settings.music) startMusic();
+  }, { once:true });
+
+  /* ============ حفظ الحالة ============ */
+  const STORAGE_KEY = 'legend_riddles_save_v1';
+  const DEFAULT_SETTINGS = { sound:true, music:false, musicVolume:35, language:'en', rating:0 };
+  function loadState(){
+    let saved = null;
+    try{ saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); }catch(e){ saved = null; }
+    const base = { coins: 0, completed: {}, settings: Object.assign({}, DEFAULT_SETTINGS) };
+    if (!saved) return base;
+    return {
+      coins: typeof saved.coins === 'number' ? saved.coins : base.coins,
+      completed: saved.completed || {},
+      // دمج عميق: أي حقل إعداد جديد غير موجود بالحفظ القديم يأخذ قيمته الافتراضية
+      settings: Object.assign({}, DEFAULT_SETTINGS, saved.settings || {})
+    };
+  }
+  function saveState(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){ /* تجاهل بيئات بدون تخزين */ }
+  }
+  let state = loadState();
+
+  /* ============ نظام تعدد اللغات (اللغة تشمل القوائم فقط، والمراحل تبقى بالعربية) ============ */
+  const I18N = {
+    en: {
+      menu_title:'INTELLIGENCE GAME',
+      menu_subtitle:'Challenges that test your mind... and reward your wins',
+      menu_play:'🎮 PLAY', menu_settings:'⚙️ SETTINGS', menu_exit:'🚪 EXIT',
+      menu_balance_label:'Your balance:', menu_dev_credit:'Made with ❤️ by Ali Mine',
+      levels_title:'CHOOSE YOUR CHALLENGE',
+      game_hint_btn:'💡 Hint (-5 🪙)', game_progress_template:'Level {n} / {total}',
+      win_title:'EXCELLENT!', win_stars_label:'Stars',
+      win_claim_btn:'Get +{n} Coins', win_claimed_label:'✅ Claimed!',
+      win_next_btn:'Next ▶', win_back_btn:'Level Map',
+      win_subtitle_normal:'You cleared the challenge!',
+      win_subtitle_boss:'You conquered a legendary challenge! Get ready for more 🔥',
+      win_subtitle_final:"You finished the last legendary challenge and completed the whole game! You're a true champion 👑",
+      complete_title:'🎉 YOU DID IT!',
+      complete_thanks:'Thanks for playing! Did you enjoy it?',
+      complete_rate_prompt:'Please rate us to help us update the app and publish more challenges!',
+      complete_back_btn:'Back to Main Menu',
+      settings_title:'SETTINGS', settings_sfx_label:'🔊 Sound Effects', settings_music_label:'🎵 Background Music',
+      settings_music_volume_label:'Music Volume', settings_balance_label:'🪙 Your Balance',
+      settings_dev_label:'👨‍💻 Developer', settings_rating_label:'⭐ Rate this Game',
+      settings_rating_thanks:'Thanks for your rating! 🙏',
+      settings_contact_label:'💬 Contact Us', settings_contact_btn:'Join our Discord',
+      settings_language_label:'🌐 Language', settings_reset_btn:'🗑️ Reset Progress',
+      settings_reset_confirm:'Are you sure you want to reset all your progress and coins?',
+      settings_reset_done_toast:'Progress has been reset',
+      hint_no_coins_toast:'Not enough coins for a hint 🪙',
+      exitConfirm_title:'Do you want to exit?', exitConfirm_yes:'Yes, Exit', exitConfirm_cancel:'Cancel',
+      exitDone_title:'Thanks for Playing!', exitDone_subtitle:'See you in another legendary challenge soon',
+      exitDone_levels_label:'Levels Completed', exitDone_coins_label:'Total Coins', exitDone_back_btn:'Back to Main Menu'
+    },
+    ar: {
+      menu_title:'INTELLIGENCE GAME',
+      menu_subtitle:'تحديات تختبر عقلك... وتكافئ فوزك',
+      menu_play:'🎮 العب', menu_settings:'⚙️ الإعدادات', menu_exit:'🚪 خروج',
+      menu_balance_label:'رصيدك الحالي:', menu_dev_credit:'صُنعت بـ ❤️ بواسطة Ali Mine',
+      levels_title:'اختر التحدي',
+      game_hint_btn:'💡 تلميح (-5 🪙)', game_progress_template:'مرحلة {n} / {total}',
+      win_title:'ممتاز!', win_stars_label:'النجوم',
+      win_claim_btn:'احصل على {n} كوين', win_claimed_label:'✅ تم الحصول عليها!',
+      win_next_btn:'التالي ▶', win_back_btn:'خريطة المراحل',
+      win_subtitle_normal:'لقد اجتزت التحدي بنجاح',
+      win_subtitle_boss:'لقد قهرت تحديًا أسطوريًا! استعد لما هو أصعب 🔥',
+      win_subtitle_final:'لقد أنهيت التحدي الأسطوري الأخير وأكملت اللعبة بأكملها! أنت بطل حقيقي 👑',
+      complete_title:'🎉 لقد أنهيت اللعبة بأكملها!',
+      complete_thanks:'شكرًا للعبك! هل استمتعت؟',
+      complete_rate_prompt:'نرجو منك تقييمنا لتحديث التطبيق ونشر المزيد من التحديات!',
+      complete_back_btn:'العودة للقائمة الرئيسية',
+      settings_title:'الإعدادات', settings_sfx_label:'🔊 المؤثرات الصوتية', settings_music_label:'🎵 موسيقى الخلفية',
+      settings_music_volume_label:'مستوى صوت الموسيقى', settings_balance_label:'🪙 رصيدك',
+      settings_dev_label:'👨‍💻 المطوّر', settings_rating_label:'⭐ قيّم اللعبة',
+      settings_rating_thanks:'شكرًا لتقييمك! 🙏',
+      settings_contact_label:'💬 تواصل معنا', settings_contact_btn:'انضم إلى ديسكورد',
+      settings_language_label:'🌐 اللغة', settings_reset_btn:'🗑️ إعادة تعيين التقدّم',
+      settings_reset_confirm:'هل أنت متأكد من إعادة تعيين كل تقدمك وعملاتك؟',
+      settings_reset_done_toast:'تمت إعادة التعيين',
+      hint_no_coins_toast:'لا يوجد رصيد كافٍ للتلميح 🪙',
+      exitConfirm_title:'هل تريد الخروج؟', exitConfirm_yes:'نعم، خروج', exitConfirm_cancel:'إلغاء',
+      exitDone_title:'شكرًا للعبك!', exitDone_subtitle:'نراك في تحدٍ أسطوري آخر قريبًا',
+      exitDone_levels_label:'مراحل مكتملة', exitDone_coins_label:'إجمالي العملات', exitDone_back_btn:'العودة للقائمة الرئيسية'
+    },
+    fr: {
+      menu_title:'INTELLIGENCE GAME',
+      menu_subtitle:"Des défis qui testent ton esprit... et récompensent ta victoire",
+      menu_play:'🎮 JOUER', menu_settings:'⚙️ RÉGLAGES', menu_exit:'🚪 QUITTER',
+      menu_balance_label:'Ton solde :', menu_dev_credit:'Fait avec ❤️ par Ali Mine',
+      levels_title:'CHOISIS TON DÉFI',
+      game_hint_btn:'💡 Indice (-5 🪙)', game_progress_template:'Niveau {n} / {total}',
+      win_title:'EXCELLENT !', win_stars_label:'Étoiles',
+      win_claim_btn:'Recevoir +{n} pièces', win_claimed_label:'✅ Récupéré !',
+      win_next_btn:'Suivant ▶', win_back_btn:'Carte des niveaux',
+      win_subtitle_normal:'Tu as réussi le défi !',
+      win_subtitle_boss:'Tu as vaincu un défi légendaire ! Prépare-toi pour la suite 🔥',
+      win_subtitle_final:'Tu as terminé le dernier défi légendaire et tout le jeu ! Tu es un vrai champion 👑',
+      complete_title:'🎉 TU AS RÉUSSI !',
+      complete_thanks:"Merci d'avoir joué ! As-tu aimé ?",
+      complete_rate_prompt:"Merci de nous noter pour nous aider à mettre à jour l'app et publier plus de défis !",
+      complete_back_btn:'Retour au menu principal',
+      settings_title:'RÉGLAGES', settings_sfx_label:'🔊 Effets sonores', settings_music_label:'🎵 Musique de fond',
+      settings_music_volume_label:'Volume de la musique', settings_balance_label:'🪙 Ton solde',
+      settings_dev_label:'👨‍💻 Développeur', settings_rating_label:'⭐ Note le jeu',
+      settings_rating_thanks:'Merci pour ta note ! 🙏',
+      settings_contact_label:'💬 Contactez-nous', settings_contact_btn:'Rejoindre le Discord',
+      settings_language_label:'🌐 Langue', settings_reset_btn:'🗑️ Réinitialiser la progression',
+      settings_reset_confirm:'Es-tu sûr de vouloir réinitialiser toute ta progression et tes pièces ?',
+      settings_reset_done_toast:'Progression réinitialisée',
+      hint_no_coins_toast:'Pas assez de pièces pour un indice 🪙',
+      exitConfirm_title:'Veux-tu quitter ?', exitConfirm_yes:'Oui, quitter', exitConfirm_cancel:'Annuler',
+      exitDone_title:"Merci d'avoir joué !", exitDone_subtitle:'À bientôt pour un autre défi légendaire',
+      exitDone_levels_label:'Niveaux terminés', exitDone_coins_label:'Total des pièces', exitDone_back_btn:'Retour au menu principal'
+    },
+    tr: {
+      menu_title:'INTELLIGENCE GAME',
+      menu_subtitle:'Zekânı test eden ve zaferini ödüllendiren meydan okumalar',
+      menu_play:'🎮 OYNA', menu_settings:'⚙️ AYARLAR', menu_exit:'🚪 ÇIKIŞ',
+      menu_balance_label:'Bakiyeniz:', menu_dev_credit:'Ali Mine tarafından ❤️ ile yapıldı',
+      levels_title:'MEYDAN OKUMANI SEÇ',
+      game_hint_btn:'💡 İpucu (-5 🪙)', game_progress_template:'Seviye {n} / {total}',
+      win_title:'MÜKEMMEL!', win_stars_label:'Yıldızlar',
+      win_claim_btn:'+{n} Jeton Al', win_claimed_label:'✅ Alındı!',
+      win_next_btn:'Sonraki ▶', win_back_btn:'Seviye Haritası',
+      win_subtitle_normal:'Meydan okumayı başarıyla tamamladın!',
+      win_subtitle_boss:'Efsanevi bir meydan okumayı yendin! Daha zorlusuna hazır ol 🔥',
+      win_subtitle_final:'Son efsanevi meydan okumayı bitirdin ve oyunun tamamını tamamladın! Gerçek bir şampiyonsun 👑',
+      complete_title:'🎉 BAŞARDIN!',
+      complete_thanks:'Oynadığın için teşekkürler! Beğendin mi?',
+      complete_rate_prompt:'Uygulamayı güncellememize ve daha fazla meydan okuma yayınlamamıza yardımcı olmak için lütfen bizi değerlendir!',
+      complete_back_btn:'Ana Menüye Dön',
+      settings_title:'AYARLAR', settings_sfx_label:'🔊 Ses Efektleri', settings_music_label:'🎵 Arka Plan Müziği',
+      settings_music_volume_label:'Müzik Seviyesi', settings_balance_label:'🪙 Bakiyeniz',
+      settings_dev_label:'👨‍💻 Geliştirici', settings_rating_label:'⭐ Oyunu Değerlendir',
+      settings_rating_thanks:'Değerlendirmen için teşekkürler! 🙏',
+      settings_contact_label:'💬 Bize Ulaşın', settings_contact_btn:"Discord'a Katıl",
+      settings_language_label:'🌐 Dil', settings_reset_btn:'🗑️ İlerlemeyi Sıfırla',
+      settings_reset_confirm:'Tüm ilerlemeni ve jetonlarını sıfırlamak istediğinden emin misin?',
+      settings_reset_done_toast:'İlerleme sıfırlandı',
+      hint_no_coins_toast:'İpucu için yeterli jeton yok 🪙',
+      exitConfirm_title:'Çıkmak istiyor musun?', exitConfirm_yes:'Evet, Çıkış', exitConfirm_cancel:'İptal',
+      exitDone_title:'Oynadığın için teşekkürler!', exitDone_subtitle:'Yakında başka bir efsanevi meydan okumada görüşürüz',
+      exitDone_levels_label:'Tamamlanan Seviyeler', exitDone_coins_label:'Toplam Jeton', exitDone_back_btn:'Ana Menüye Dön'
+    },
+    ja: {
+      menu_title:'INTELLIGENCE GAME',
+      menu_subtitle:'あなたの知恵を試し、勝利に報いる挑戦',
+      menu_play:'🎮 プレイ', menu_settings:'⚙️ 設定', menu_exit:'🚪 終了',
+      menu_balance_label:'所持コイン:', menu_dev_credit:'Ali Mine が ❤️ を込めて制作',
+      levels_title:'チャレンジを選択',
+      game_hint_btn:'💡 ヒント (-5 🪙)', game_progress_template:'レベル {n} / {total}',
+      win_title:'素晴らしい!', win_stars_label:'スター',
+      win_claim_btn:'+{n} コインを受け取る', win_claimed_label:'✅ 受け取り済み!',
+      win_next_btn:'次へ ▶', win_back_btn:'レベルマップ',
+      win_subtitle_normal:'チャレンジをクリアしました!',
+      win_subtitle_boss:'伝説の挑戦を制覇しました!次はもっと難しくなります 🔥',
+      win_subtitle_final:'最後の伝説の挑戦をクリアし、ゲーム全体を完了しました!あなたは真のチャンピオンです 👑',
+      complete_title:'🎉 クリアしました!',
+      complete_thanks:'プレイしてくれてありがとう!楽しめましたか?',
+      complete_rate_prompt:'アプリの更新と新しいチャレンジの追加のため、ぜひ評価をお願いします!',
+      complete_back_btn:'メインメニューに戻る',
+      settings_title:'設定', settings_sfx_label:'🔊 効果音', settings_music_label:'🎵 BGM',
+      settings_music_volume_label:'音楽の音量', settings_balance_label:'🪙 所持コイン',
+      settings_dev_label:'👨‍💻 開発者', settings_rating_label:'⭐ ゲームを評価',
+      settings_rating_thanks:'評価ありがとうございます! 🙏',
+      settings_contact_label:'💬 お問い合わせ', settings_contact_btn:'Discordに参加',
+      settings_language_label:'🌐 言語', settings_reset_btn:'🗑️ 進行状況をリセット',
+      settings_reset_confirm:'本当にすべての進行状況とコインをリセットしますか?',
+      settings_reset_done_toast:'進行状況がリセットされました',
+      hint_no_coins_toast:'ヒントに必要なコインが足りません 🪙',
+      exitConfirm_title:'終了しますか?', exitConfirm_yes:'はい、終了', exitConfirm_cancel:'キャンセル',
+      exitDone_title:'プレイしてくれてありがとう!', exitDone_subtitle:'またすぐに別の伝説の挑戦で会いましょう',
+      exitDone_levels_label:'クリアしたレベル', exitDone_coins_label:'合計コイン', exitDone_back_btn:'メインメニューに戻る'
+    }
+  };
+  function tr_(key){
+    const lang = state.settings.language || 'en';
+    return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+  }
+  function applyLanguage(lang){
+    if (!I18N[lang]) lang = 'en';
+    state.settings.language = lang;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-i18n]').forEach(el=>{
+      const key = el.getAttribute('data-i18n');
+      if (I18N[lang][key] !== undefined) el.textContent = I18N[lang][key];
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (I18N[lang][key] !== undefined) el.placeholder = I18N[lang][key];
+    });
+    document.querySelectorAll('#langGrid .lang-btn').forEach(el=>{
+      el.classList.toggle('active', el.getAttribute('data-lang') === lang);
+    });
+    saveState();
+  }
+
+  function addCoins(amount, atElement){
+    state.coins += amount;
+    saveState();
+    updateCoinDisplays();
+    sfx.coin();
+    if (atElement){
+      const rect = atElement.getBoundingClientRect();
+      const pop = document.createElement('div');
+      pop.className = 'coin-pop';
+      pop.textContent = (amount>0?'+':'') + amount + ' 🪙';
+      pop.style.left = (rect.left + rect.width/2 - 20) + 'px';
+      pop.style.top = (rect.top) + 'px';
+      document.body.appendChild(pop);
+      setTimeout(()=> pop.remove(), 1100);
+    }
+  }
+  function updateCoinDisplays(){
+    document.getElementById('coinVal').textContent = state.coins;
+    document.getElementById('coinValGame').textContent = state.coins;
+    document.getElementById('menuCoins').textContent = state.coins;
+    document.getElementById('settingsCoins').textContent = state.coins;
+  }
+
+  function toast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._tid);
+    toast._tid = setTimeout(()=> t.classList.remove('show'), 1800);
+  }
+
+  /* ============ فئات الأسئلة: كل فئة لها لون وأيقونة أساسية، وتتفاوت الخلفية قليلاً داخل كل فئة ============ */
+  const CATEGORY_META = {
+    riddle:    { label:'🧩 لغز وخدعة',      icon:'🧩', hue:28  },
+    trivia:    { label:'📚 ثقافة عامة',      icon:'📚', hue:200 },
+    religion:  { label:'☪️ دين وتاريخ',      icon:'☪️', hue:150 },
+    math:      { label:'🧮 رياضيات ومنطق',   icon:'🧮', hue:210 },
+    proverb:   { label:'🗣️ أمثال وحكم',      icon:'🗣️', hue:45  },
+    truefalse: { label:'✅❌ صح أو خطأ',      icon:'❓', hue:280 },
+    quick:     { label:'⚡ سؤال سريع',       icon:'⚡', hue:50  },
+    challenge: { label:'🏆 تحدي صعب',        icon:'🏆', hue:355 }
+  };
+
+  /* ============ بيانات المراحل: 45 سؤالاً (ألغاز، ثقافة عامة، دين، رياضيات، أمثال، صح/خطأ، سريعة، تحديات) ============ */
+  const LEVELS = [
+    // --- 🧩 الألغاز والخدع ---
+    { id:1, cat:'riddle', type:'mc', title:'لغز الازدياد والنقصان',
+      question:'ما هو الشيء الذي كلما أخذت منه كبر، وكلما أضفت إليه صغر؟',
+      options:['العمر','الحفرة','الرمل','النار'], answer:'الحفرة',
+      hint:'فكّر في شيء يُحفر بالأرض ⛏️' },
+    { id:2, cat:'riddle', type:'mc', title:'لغز الباب',
+      question:'ما هو الباب الذي لا يمكن فتحه أبداً؟',
+      options:['الباب الحديدي','باب الغرفة','الباب المفتوح','باب السيارة'], answer:'الباب المفتوح',
+      hint:'إذا كان مفتوحًا أصلًا... فكيف "تفتحه"؟' },
+    { id:3, cat:'riddle', type:'mc', title:'لغز الرجل وزوجاته', boss:true, bonus:15,
+      question:'تزوج رجل من 5 نساء، وماتت جميع نساؤه، لكنه لم يتطلق ولم يترمل. كيف؟',
+      options:['كان غنياً','كان مريضاً','كان قسيساً','كان نائماً'], answer:'كان قسيساً',
+      hint:'فكّر في مهنة دينية يعقد فيها الزواج للآخرين لا لنفسه' },
+    { id:4, cat:'riddle', type:'mc', title:'لغز السماء والماء',
+      question:'شيء في السماء وليس في الماء، فما هو؟',
+      options:['الغيم','حرف السين','الطيور','النجم'], answer:'حرف السين',
+      hint:'قارن الحروف في كلمتي "السماء" و"الماء"' },
+    { id:5, cat:'riddle', type:'mc', title:'لغز السمع والكلام',
+      question:'يسمع بلا أذن، ويتكلم بلا لسان، فما هو؟',
+      options:['الراديو','الهاتف','التلفاز','الكلب'], answer:'الهاتف',
+      hint:'جهاز تتكلم وتسمع من خلاله من دون أن يمتلك حواسًا' },
+
+    // --- 📚 الثقافة العامة ---
+    { id:6, cat:'trivia', type:'mc', title:'عاصمة أستراليا',
+      question:'ما عاصمة أستراليا؟',
+      options:['سيدني','ملبورن','كانبرا','بريزبين'], answer:'كانبرا',
+      hint:'ليست سيدني، بل مدينة أصغر صُممت خصيصًا لتكون العاصمة' },
+    { id:7, cat:'trivia', type:'mc', title:'ألوان قوس قزح',
+      question:'كم عدد ألوان قوس قزح؟',
+      options:['5','6','7','8'], answer:'7',
+      hint:'فكّر بألوان الطيف الضوئي السبعة' },
+    { id:8, cat:'trivia', type:'mc', title:'مؤسس علم الجبر',
+      question:'من هو مؤسس علم الجبر؟',
+      options:['ابن سينا','الخوارزمي','الفارابي','الرازي'], answer:'الخوارزمي',
+      hint:'كلمة "خوارزمية" في البرمجة مشتقة من اسمه' },
+    { id:9, cat:'trivia', type:'mc', title:'أثقل معدن',
+      question:'ما أثقل معدن في العالم؟',
+      options:['الذهب','الحديد','الأوزميوم','النحاس'], answer:'الأوزميوم',
+      hint:'معدن نادر يُستخدم في أطراف الإبر وأقلام الحبر' },
+    { id:10, cat:'trivia', type:'mc', title:'عظام الجسم',
+      question:'كم عدد عظام جسم الإنسان البالغ؟',
+      options:['180','200','206','250'], answer:'206',
+      hint:'رقم قريب من 200 وأقل من 210 🦴' },
+    { id:11, cat:'trivia', type:'mc', title:'مئة عام من العزلة',
+      question:'من كتب رواية "مئة عام من العزلة"؟',
+      options:['نجيب محفوظ','غابرييل غارسيا ماركيز','جبران خليل جبران','ميخائيل نعيمة'], answer:'غابرييل غارسيا ماركيز',
+      hint:'كاتب كولومبي حائز على نوبل للآداب' },
+    { id:12, cat:'trivia', type:'mc', title:'أسرع طائر',
+      question:'ما هي أسرع طائر في العالم؟',
+      options:['النسر','الصقر الشاهين','البومة','الحمامة'], answer:'الصقر الشاهين',
+      hint:'طائر جارح ينقضّ بسرعة تتجاوز 300 كم/س' },
+    { id:13, cat:'trivia', type:'mc', title:'الحرب العالمية الثانية',
+      question:'كم سنة استمرت الحرب العالمية الثانية؟',
+      options:['4 سنوات','5 سنوات','6 سنوات','7 سنوات'], answer:'6 سنوات',
+      hint:'بدأت عام 1939 وانتهت عام 1945' },
+
+    // --- ☪️ الدين والتاريخ ---
+    { id:14, cat:'religion', type:'mc', title:'سور القرآن',
+      question:'كم عدد السور في القرآن الكريم؟',
+      options:['110','113','114','120'], answer:'114',
+      hint:'رقم قريب من 110 وأكبر من 113' },
+    { id:15, cat:'religion', type:'mc', title:'أول الأنبياء',
+      question:'من هو أول الأنبياء؟',
+      options:['نوح','إدريس','آدم','إبراهيم'], answer:'آدم',
+      hint:'أول إنسان خلقه الله' },
+    { id:16, cat:'religion', type:'mc', title:'قلب القرآن',
+      question:'ما هي السورة التي تسمى قلب القرآن؟',
+      options:['الفاتحة','الإخلاص','يس','البقرة'], answer:'يس',
+      hint:'سورة مكية قصيرة تبدأ بحرفين مقطّعين' },
+    { id:17, cat:'religion', type:'mc', title:'أسد الله',
+      question:'من هو الصحابي الذي لُقّب بـ"أسد الله"؟',
+      options:['عمر بن الخطاب','حمزة بن عبد المطلب','علي بن أبي طالب','خالد بن الوليد'], answer:'حمزة بن عبد المطلب',
+      hint:'عمّ النبي ﷺ، استُشهد في غزوة أحد' },
+    { id:18, cat:'religion', type:'mc', title:'أركان الإسلام',
+      question:'كم عدد أركان الإسلام؟',
+      options:['3','4','5','6'], answer:'5',
+      hint:'الشهادتان، الصلاة، الزكاة، الصوم، الحج' },
+    { id:19, cat:'religion', type:'mc', title:'بناء الكعبة',
+      question:'من الذي بنى الكعبة؟',
+      options:['سليمان','إبراهيم وإسماعيل','موسى','محمد ﷺ'], answer:'إبراهيم وإسماعيل',
+      hint:'نبيّ الله وابنه، دعَوا الله أن يجعل البيت آمنًا' },
+
+    // --- 🧮 الرياضيات والمنطق ---
+    { id:20, cat:'math', type:'mc', title:'لغز الأرقام الذكي',
+      question:'إذا كان 1 = 5، و2 = 10، و3 = 15، و4 = 20، فكم يساوي 5؟',
+     options:['25','1','5','30'], answer:'1',
+      hint:'انظر إلى النمط بذكاء لا بالضرب المباشر' },
+    { id:21, cat:'math', type:'mc', title:'الجمع والضرب',
+      question:'عددان إذا جمعتهما كان الناتج 10، وإذا ضربتهما كان الناتج 21، فما هما؟',
+      options:['5 و 5','3 و 7','2 و 8','4 و 6'], answer:'3 و 7',
+      hint:'جرّب كل زوج من الخيارات واختبر الجمع والضرب معًا' },
+    { id:22, cat:'math', type:'mc', title:'لغز الطرح',
+      question:'كم مرة يمكنك طرح 5 من 25؟',
+      options:['4 مرات','5 مرات','مرة واحدة','مرتين'], answer:'مرة واحدة',
+      hint:'بعد الطرح الأول يصبح الرقم 20، وليس 25 بعد الآن' },
+    { id:23, cat:'math', type:'mc', title:'لغز الأرانب',
+      question:'أرنب أمام 3 أرانب، وأرنب خلف 3 أرانب، وأرنب بين 3 أرانب. كم عدد الأرانب؟',
+      options:['3','4','5','7'], answer:'4',
+      hint:'تخيّل صفًا واحدًا من 4 أرانب متتالية وطبّق الوصف' },
+    { id:24, cat:'math', type:'mc', title:'لغز الساعة', boss:true, bonus:15,
+      question:'كيف تجمع 9 و 7 لتحصل على 4؟',
+      options:['9 - 7 = 2','9 صباحاً + 7 ساعات = 4 عصراً','7 + 9 = 16','9 ÷ 7 = 1'], answer:'9 صباحاً + 7 ساعات = 4 عصراً',
+      hint:'فكّر بعقارب الساعة الآن، لا بالجمع الحسابي العادي 🕐' },
+    { id:25, cat:'math', type:'mc', title:'لغز المربع',
+      question:'ما هو العدد الذي إذا ضربته في نفسه وأضفت إليه 5 أصبح الناتج 30؟',
+      options:['4','5','6','3'], answer:'5',
+      hint:'5×5=25 ثم أضف 5' },
+
+    // --- 🗣️ أكمل المثل ---
+    { id:26, cat:'proverb', type:'mc', title:'مثل: اتق شر من أحسنت إليه',
+      question:'أكمل المثل: "اتق شر من أحسنت إليه..."',
+      options:['وارضَ به','فلا تأمن جانيه','وانسَ إحسانه','واحذر لسانه'], answer:'فلا تأمن جانيه',
+      hint:'مثل يحذّر من نكران الجميل' },
+    { id:27, cat:'proverb', type:'mc', title:'مثل: يد واحدة لا تصفّق',
+      question:'أكمل المثل: "يد واحدة لا تصفّق..."',
+      options:['والرجل لا تمشي','والشجرة الواحدة لا تصير غابة','والعين لا ترى','والأذن لا تسمع'], answer:'والشجرة الواحدة لا تصير غابة',
+      hint:'مثل عن أهمية التعاون الجماعي' },
+    { id:28, cat:'proverb', type:'mc', title:'مثل: اللي ما يعرف الصقر',
+      question:'أكمل المثل: "اللي ما يعرف الصقر..."',
+      options:['يربيه','يصطاده','يشويه','يخاف منه'], answer:'يشويه',
+      hint:'مثل شعبي عن الجهل بقيمة الأشياء الثمينة' },
+    { id:29, cat:'proverb', type:'mc', title:'مثل: من حفر حفرة لأخيه',
+      question:'أكمل المثل: "من حفر حفرة لأخيه..."',
+      options:['ندم','وقع فيها','فاز','غضب'], answer:'وقع فيها',
+      hint:'مثل عن عاقبة المكر بالآخرين' },
+    { id:30, cat:'proverb', type:'mc', title:'حديث: إن لم تستحِ',
+      question:'أكمل الحديث الشريف: "إن لم تستحِ..."',
+      options:['فتب','فاصمت','فافعل ما شئت','فاخشَ الله'], answer:'فافعل ما شئت',
+      hint:'حديث نبوي مشهور عن الحياء' },
+
+    // --- ✅❌ صح أو خطأ ---
+    { id:31, cat:'truefalse', type:'mc', title:'الأرض مسطحة؟',
+      question:'الأرض مسطحة؟',
+      options:['صح','خطأ'], answer:'خطأ',
+      hint:'أثبت العلم كرويتها منذ قرون 🌍' },
+    { id:32, cat:'truefalse', type:'mc', title:'النعامة والرمل',
+      question:'النعامة تدفن رأسها في الرمل خوفاً؟',
+      options:['صح','خطأ'], answer:'خطأ',
+      hint:'معلومة شائعة، لكنها غير صحيحة علميًا' },
+    { id:33, cat:'truefalse', type:'mc', title:'نوم السمك',
+      question:'السمك ينام وعيناه مفتوحتان؟',
+      options:['صح','خطأ'], answer:'صح',
+      hint:'الأسماك لا تملك جفونًا لتغلقها' },
+    { id:34, cat:'truefalse', type:'mc', title:'الدورة الدموية',
+      question:'أول من اكتشف الدورة الدموية هو ابن النفيس؟',
+      options:['صح','خطأ'], answer:'صح',
+      hint:'طبيب عربي سبق "وليام هارفي" في هذا الاكتشاف' },
+    { id:35, cat:'truefalse', type:'mc', title:'موقع القلب',
+      question:'قلب الإنسان يقع في الجهة اليمنى؟',
+      options:['صح','خطأ'], answer:'خطأ',
+      hint:'يقع في مُنتصف الصدر مائلًا لليسار قليلًا' },
+
+    // --- ⚡ أسئلة سريعة ---
+    { id:36, cat:'quick', type:'mc', title:'لون السماء',
+      question:'ما لون السماء في يوم صافٍ؟',
+      options:['أحمر','أزرق','أخضر','أصفر'], answer:'أزرق',
+      hint:'تشتت الضوء في الغلاف الجوي يعطي هذا اللون' },
+    { id:37, cat:'quick', type:'mc', title:'أيام الأسبوع',
+      question:'كم عدد أيام الأسبوع؟',
+      options:['5','6','7','8'], answer:'7',
+      hint:'من السبت إلى الجمعة' },
+    { id:38, cat:'quick', type:'mc', title:'العطش',
+      question:'ماذا تشرب عندما تشعر بالعطش؟',
+      options:['العصير','الحليب','الماء','القهوة'], answer:'الماء',
+      hint:'أهم سائل لحياة الإنسان' },
+    { id:39, cat:'quick', type:'mc', title:'عكس الحار',
+      question:'ما هو عكس الحار؟',
+      options:['دافئ','بارد','رطب','جاف'], answer:'بارد',
+      hint:'عكس درجة الحرارة المرتفعة' },
+    { id:40, cat:'quick', type:'mc', title:'أصابع اليدين',
+      question:'كم عدد أصابع اليدين معاً؟',
+      options:['8','9','10','12'], answer:'10',
+      hint:'5 أصابع في كل يد' },
+
+    // --- 🏆 تحديات صعبة ---
+    { id:41, cat:'challenge', type:'mc', title:'لغز القرصة',
+      question:'ما هو الشيء الذي يقرصك ولا تراه؟',
+      options:['النحلة','البعوضة','الجوع','العقرب'], answer:'الجوع',
+      hint:'إحساس داخلي، وليس كائنًا حيًا' },
+    { id:42, cat:'challenge', type:'mc', title:'لغز الطريق',
+      question:'ما هو الشيء الذي ينام الجميع فوقه ويظل هو سائراً؟',
+      options:['النائم','الطريق','السيارة','القطار'], answer:'الطريق',
+      hint:'يمتد ويستمر حتى لو نام الجميع فوقه' },
+    { id:43, cat:'challenge', type:'mc', title:'لغز الكلمة المعكوسة',
+      question:'ما هي الكلمة التي إذا قرأتها معكوسة تبقى كما هي؟',
+      options:['باب','بيت','دار','سيارة'], answer:'باب',
+      hint:'كلمة من 3 أحرف تُقرأ من اليمين كما تُقرأ من اليسار' },
+    { id:44, cat:'challenge', type:'mc', title:'لغز الظل الهارب',
+      question:'ما هو الشيء الذي كلما مشى ابتعد عن ظله؟',
+      options:['الإنسان','الضوء','السيارة','الطائر'], answer:'الضوء',
+      hint:'مصدر الظل نفسه لا يمكن أن يلحق بظله' },
+    { id:45, cat:'challenge', type:'mc', title:'التحدي الأسطوري الأخير', boss:true, bonus:30,
+      question:'ما هو الشيء الذي لا يبتل حتى لو وقع في الماء؟',
+      options:['الحجر','الظل','الورق','القطن'], answer:'الظل',
+      hint:'ليس جسمًا ماديًا، بل غياب للضوء' }
+  ];
+
+  // تعيين اللون والأيقونة والفئة تلقائيًا لكل مرحلة حسب فئتها (كل مرحلة تحصل على درجة لون مختلفة قليلًا)
+  (function assignLevelVisuals(){
+    const counters = {};
+    LEVELS.forEach(lv=>{
+      const meta = CATEGORY_META[lv.cat];
+      const idx = (counters[lv.cat] = (counters[lv.cat] || 0) + 1);
+      const hue = (meta.hue + idx*7) % 360;
+      lv.category = meta.label;
+      lv.icon = meta.icon;
+      lv.bg = `radial-gradient(circle at 50% 25%, hsl(${hue},42%,17%), hsl(${hue},55%,6%) 82%)`;
+    });
+  })();
+
+  function isUnlocked(levelId){
+    if (levelId === 1) return true;
+    return state.completed[levelId-1] !== undefined;
+  }
+  function starsFor(levelId){
+    return state.completed[levelId];
+  }
+
+  /* ============ التنقل بين الشاشات ============ */
+  function goTo(screenId){
+    document.querySelectorAll('.screen').forEach(s=> s.classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+  }
+  document.querySelectorAll('[data-nav]').forEach(el=>{
+    el.addEventListener('click', ()=>{ sfx.click(); goTo(el.getAttribute('data-nav')); });
+  });
+
+  /* ============ بناء خريطة المراحل ============ */
+  function renderLevelsGrid(){
+    const grid = document.getElementById('levelsGrid');
+    grid.innerHTML = '';
+    LEVELS.forEach(lv=>{
+      const unlocked = isUnlocked(lv.id);
+      const stars = starsFor(lv.id);
+      const node = document.createElement('div');
+      node.className = 'level-node ' + (unlocked ? 'unlocked' : 'locked') + (stars!==undefined?' completed':'') + (lv.boss?' boss':'');
+      node.innerHTML = `<div class="num">${unlocked ? (lv.boss?'👑':lv.id) : ''}</div>
+                         <div class="stars">${stars!==undefined ? '★'.repeat(stars)+'☆'.repeat(3-stars) : ''}</div>`;
+      if (unlocked){
+        node.addEventListener('click', ()=>{ sfx.click(); openLevel(lv.id); });
+      }
+      grid.appendChild(node);
+    });
+  }
+
+  /* ============ حالة المرحلة الجارية ============ */
+  let current = null;      // بيانات المرحلة الحالية
+  let attempts = 0;
+  let usedHint = false;
+  let bgToggle = false;
+
+  function applyLevelBackground(level){
+    const a = document.getElementById('levelBgA');
+    const b = document.getElementById('levelBgB');
+    const icon = document.getElementById('levelBgIcon');
+    const showing = bgToggle ? b : a;
+    const hiding = bgToggle ? a : b;
+    showing.style.background = level.bg || 'transparent';
+    showing.classList.add('active');
+    hiding.classList.remove('active');
+    icon.textContent = level.icon || '';
+    bgToggle = !bgToggle;
+  }
+
+  function openLevel(levelId){
+    current = LEVELS.find(l=> l.id === levelId);
+    attempts = 0; usedHint = false;
+    const idx = LEVELS.findIndex(l=> l.id === levelId) + 1;
+    document.getElementById('gTitle').textContent = (current.boss? '👑 ' : '') + current.title;
+    document.getElementById('gQuestion').textContent = current.question;
+    document.getElementById('gCategory').textContent = current.category || '';
+    document.getElementById('gProgress').textContent = tr_('game_progress_template').replace('{n}', idx).replace('{total}', LEVELS.length);
+    document.getElementById('gProgressBar').style.width = (idx/LEVELS.length*100) + '%';
+    document.getElementById('hintBox').classList.remove('show');
+    document.getElementById('hintBox').textContent = '';
+    applyLevelBackground(current);
+
+    // إعادة تعيين منطقة الاختيارات
+    document.getElementById('mcArea').classList.remove('hidden');
+    document.getElementById('hintRow').classList.remove('hidden');
+    document.getElementById('btnHint').disabled = false;
+    document.getElementById('btnHint').style.opacity = 1;
+
+    setupMC();
+    goTo('screenGame');
+  }
+
+  document.getElementById('btnHint').addEventListener('click', ()=>{
+    if (state.coins < 5){ toast(tr_('hint_no_coins_toast')); return; }
+    if (usedHint) return;
+    usedHint = true;
+    state.coins -= 5; saveState(); updateCoinDisplays();
+    const box = document.getElementById('hintBox');
+    box.textContent = '💡 ' + (current.hint || 'لا يوجد تلميح لهذا التحدي');
+    box.classList.add('show');
+    document.getElementById('btnHint').style.opacity = 0.5;
+    sfx.click();
+  });
+
+  /* ---------- اختيار من متعدد ---------- */
+  function setupMC(){
+    const area = document.getElementById('mcArea');
+    area.classList.remove('hidden');
+    area.innerHTML = '';
+    const opts = current.options.slice().sort(()=> Math.random()-0.5);
+    opts.forEach(opt=>{
+      const b = document.createElement('div');
+      b.className = 'option-btn';
+      b.textContent = opt;
+      b.addEventListener('click', ()=>{
+        if (b.classList.contains('correct')) return;
+        attempts++;
+        if (opt === current.answer){
+          b.classList.add('correct');
+          sfx.correct();
+          setTimeout(()=> completeLevel(), 500);
+        } else {
+          b.classList.add('wrong');
+          sfx.wrong();
+          setTimeout(()=> b.classList.remove('wrong'), 400);
+        }
+      });
+      area.appendChild(b);
+    });
+  }
+
+  /* ============ إتمام المرحلة ============ */
+  let pendingClaim = 0;
+
+  function completeLevel(forcedStars){
+    let stars = forcedStars;
+    if (stars === undefined){
+      stars = attempts <= 1 && !usedHint ? 3 : (attempts <= 2 || usedHint ? 2 : 1);
+    }
+    const prevStars = state.completed[current.id];
+    if (prevStars === undefined || stars > prevStars){
+      state.completed[current.id] = stars;
+    }
+    saveState();
+
+    const coinsEarned = 10 + (current.bonus || 0);
+    pendingClaim = coinsEarned;
+
+    document.getElementById('winText').textContent = current.id === LEVELS.length
+      ? tr_('win_subtitle_final')
+      : current.boss
+        ? tr_('win_subtitle_boss')
+        : tr_('win_subtitle_normal');
+    document.getElementById('winStars').textContent = '★'.repeat(stars) + '☆'.repeat(3-stars);
+
+    const claimBtn = document.getElementById('btnClaimCoins');
+    claimBtn.classList.remove('claimed');
+    claimBtn.disabled = false;
+    document.getElementById('claimCoinsLabel').textContent =
+      tr_('win_claim_btn').replace('{n}', coinsEarned);
+
+    goTo('screenWin');
+  }
+
+  function claimPendingCoins(){
+    if (pendingClaim <= 0) return;
+    const claimBtn = document.getElementById('btnClaimCoins');
+    addCoins(pendingClaim, claimBtn);
+    pendingClaim = 0;
+    claimBtn.classList.add('claimed');
+    claimBtn.disabled = true;
+    document.getElementById('claimCoinsLabel').textContent = tr_('win_claimed_label');
+  }
+
+  document.getElementById('btnClaimCoins').addEventListener('click', ()=>{
+    if (pendingClaim > 0) claimPendingCoins();
+  });
+
+  document.getElementById('btnNextLevel').addEventListener('click', ()=>{
+    sfx.click();
+    claimPendingCoins();
+    const nextId = current.id + 1;
+    const next = LEVELS.find(l=> l.id === nextId);
+    if (next){ openLevel(nextId); }
+    else { goTo('screenGameComplete'); }
+  });
+  document.getElementById('btnBackToMap').addEventListener('click', ()=>{
+    sfx.click(); claimPendingCoins(); renderLevelsGrid(); goTo('screenLevels');
+  });
+  document.getElementById('btnCompleteToMenu').addEventListener('click', ()=>{
+    sfx.click(); goTo('screenMenu');
+  });
+  document.getElementById('btnCompleteToMap').addEventListener('click', ()=>{
+    sfx.click(); renderLevelsGrid(); goTo('screenLevels');
+  });
+
+  /* ============ أزرار القائمة الرئيسية ============ */
+  document.getElementById('btnPlay').addEventListener('click', ()=>{
+    sfx.click(); renderLevelsGrid(); goTo('screenLevels');
+  });
+  document.getElementById('btnSettings').addEventListener('click', ()=>{
+    sfx.click(); goTo('screenSettings');
+  });
+  document.getElementById('btnExit').addEventListener('click', ()=>{
+    sfx.click(); goTo('screenExitConfirm');
+  });
+
+  /* ============ الإعدادات ============ */
+  const soundToggle = document.getElementById('soundToggle');
+  soundToggle.checked = state.settings.sound;
+  soundToggle.addEventListener('change', ()=>{
+    state.settings.sound = soundToggle.checked;
+    saveState();
+    if (state.settings.sound) sfx.click();
+  });
+
+  const musicToggle = document.getElementById('musicToggle');
+  const musicVolumeRow = document.getElementById('musicVolumeRow');
+  const musicVolumeSlider = document.getElementById('musicVolume');
+  musicToggle.checked = state.settings.music;
+  musicVolumeSlider.value = state.settings.musicVolume;
+  musicVolumeRow.classList.toggle('enabled', state.settings.music);
+  musicToggle.addEventListener('change', ()=>{
+    state.settings.music = musicToggle.checked;
+    musicVolumeRow.classList.toggle('enabled', state.settings.music);
+    saveState();
+    sfx.click();
+    if (state.settings.music) startMusic(); else stopMusic();
+  });
+  musicVolumeSlider.addEventListener('input', ()=>{
+    state.settings.musicVolume = Number(musicVolumeSlider.value);
+    setMusicVolume(state.settings.musicVolume);
+    saveState();
+  });
+
+  /* ---------- تقييم اللعبة (تعمل في الإعدادات وفي شاشة إتمام اللعبة معًا) ---------- */
+  const ratingStarsEls = document.querySelectorAll('.rating-stars .star');
+  function renderRatingStars(){
+    ratingStarsEls.forEach(s=>{
+      s.classList.toggle('filled', Number(s.dataset.v) <= state.settings.rating);
+    });
+  }
+  renderRatingStars();
+  ratingStarsEls.forEach(s=>{
+    s.addEventListener('click', ()=>{
+      state.settings.rating = Number(s.dataset.v);
+      saveState();
+      renderRatingStars();
+      sfx.click();
+      toast(tr_('settings_rating_thanks'));
+    });
+  });
+
+  document.getElementById('btnContact').addEventListener('click', ()=> sfx.click());
+
+  /* ---------- اختيار اللغة ---------- */
+  document.querySelectorAll('#langGrid .lang-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      sfx.click();
+      applyLanguage(btn.getAttribute('data-lang'));
+      saveState();
+    });
+  });
+
+  document.getElementById('btnResetProgress').addEventListener('click', ()=>{
+    sfx.click();
+    if (confirm(tr_('settings_reset_confirm'))){
+      state = { coins:0, completed:{}, settings: Object.assign({}, state.settings) };
+      saveState();
+      updateCoinDisplays();
+      renderRatingStars();
+      toast(tr_('settings_reset_done_toast'));
+    }
+  });
+
+  /* ============ الخروج ============ */
+  document.getElementById('btnConfirmExit').addEventListener('click', ()=>{
+    sfx.click();
+    const total = LEVELS.length;
+    const done = Object.keys(state.completed).length;
+    document.getElementById('exitLevels').textContent = `${done}/${total}`;
+    document.getElementById('exitCoins').textContent = state.coins;
+    goTo('screenExitDone');
+    setTimeout(()=>{ try{ window.close(); }catch(e){} }, 300);
+  });
+  document.getElementById('btnCancelExit').addEventListener('click', ()=>{ sfx.click(); goTo('screenMenu'); });
+  document.getElementById('btnBackFromExit').addEventListener('click', ()=>{ sfx.click(); goTo('screenMenu'); });
+
+  /* ============ تهيئة أولية ============ */
+  updateCoinDisplays();
+  applyLanguage(state.settings.language);
+})();
+</script>
+</body>
+</html>
